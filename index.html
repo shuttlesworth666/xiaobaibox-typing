@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小白书记员听打训练系统</title>
+  <link rel="stylesheet" href="./src/styles/tailwind.css">
+  <link rel="stylesheet" href="./src/styles/app.css">
+<link rel="stylesheet" href="./src/styles/overrides.css">
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Top Navigation Header -->
+  <header id="mainHeader" class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">小白书记员听打训练系统</h1>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Quick Tools -->
+      <div class="flex items-center flex-wrap gap-2">
+        <div class="inline-flex rounded-lg bg-slate-800 p-1 border border-slate-700" role="group">
+          <button id="btnModePractice" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all bg-blue-600 text-white shadow">
+            日常练习
+          </button>
+          <button id="btnModeExam" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all text-slate-300 hover:text-white">
+            开始模拟考试
+          </button>
+        </div>
+
+        <button id="btnOpenCustomModal" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          <span>自定义材料</span>
+        </button>
+
+
+
+        <a href="https://xiaobaibox.cn/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-rose-600 hover:bg-rose-500 text-white transition flex items-center gap-1.5 shadow-sm">
+          <span>❤️</span>
+          <span>支持作者</span>
+        </a>
+
+        <button id="btnToggleTheme" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition flex items-center gap-1.5">
+          <span id="themeIconSpan">🌙</span>
+          <span id="themeTextSpan">夜间模式</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main id="mainWorkspaceGrid" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- Left Sidebar: Material Selection & Speed/Voice/Audio Configuration -->
+    <aside id="leftSidebar" class="lg:col-span-4 space-y-5">
+
+      <!-- Card 1: Material Library Selector -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2 h-4 rounded-sm bg-blue-600 inline-block"></span>
+            练习材料库 (<span id="materialCountBadge">3</span>篇)
+          </h2>
+          <span id="currentCategoryBadge" class="text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium">政治理论</span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-lg text-xs font-medium">
+          <button type="button" data-cat="all" class="cat-tab py-1.5 rounded-md bg-white text-slate-900 shadow-sm transition">全部</button>
+          <button type="button" data-cat="政治理论" class="cat-tab py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">政治理论</button>
+          <button type="button" data-cat="时事政治" class="cat-tab py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">时事政治</button>
+          <button type="button" data-cat="法院文书" class="cat-tab py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">法院文书</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="materialSelect" class="sr-only">选择练习篇目</label>
+          <select id="materialSelect" class="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 font-medium focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+          </select>
+          <button id="btnDeleteMaterial" type="button" title="删除当前选中的材料" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            <span>删除</span>
+          </button>
+        </div>
+
+        <div class="bg-slate-50 rounded-lg p-3 border border-slate-200/80 space-y-2 text-xs">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white p-2 rounded border border-slate-200">
+              <div class="text-slate-500">含标点总字数</div>
+              <div id="statTotalWithPunct" class="text-base font-bold text-slate-900 mt-0.5">0</div>
+            </div>
+            <div class="bg-white p-2 rounded border border-slate-200">
+              <div class="text-slate-500">计分有效字数</div>
+              <div id="statValidChars" class="text-base font-bold text-blue-600 mt-0.5">0</div>
+            </div>
+            <div class="bg-white p-2 rounded border border-slate-200">
+              <div class="text-slate-500">预计播报时长</div>
+              <div id="statEstDuration" class="text-base font-bold text-emerald-700 mt-0.5">00:00</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-slate-500 pt-1 border-t border-slate-200/70">
+            <span>总句数：<strong id="statClauseCount" class="text-slate-700">0</strong> 句</span>
+            <a id="materialSourceLink" href="https://xiaobaibox.cn/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline flex items-center gap-1">
+              <span>查看参考资料</span>
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Base Speed, Variable Speed & Pre-Submission Check Time -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2 h-4 rounded-sm bg-indigo-600 inline-block"></span>
+            语速、变速与考前检查时间设置
+          </h2>
+          <span class="text-xs text-slate-500">含原文标点计速</span>
+        </div>
+
+        <!-- Base Speed Slider (70 - 160) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="baseSpeedSlider" class="text-xs font-semibold text-slate-700">预设基础语速 (70–160 字/分)</label>
+            <div class="flex items-center gap-1">
+              <input id="baseSpeedInput" type="number" min="70" max="160" step="1" value="100" class="w-16 text-right px-2 py-0.5 text-sm font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
+              <span class="text-xs text-slate-500">字/分</span>
+            </div>
+          </div>
+          <input id="baseSpeedSlider" type="range" min="70" max="160" step="1" value="100" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" />
+          <div class="flex justify-between gap-1 pt-1">
+            <button type="button" data-speed="80" class="quick-speed-btn flex-1 py-1 text-xs rounded border border-slate-200 hover:bg-slate-100 text-slate-600">80慢速</button>
+            <button type="button" data-speed="100" class="quick-speed-btn flex-1 py-1 text-xs rounded border border-blue-200 bg-blue-50 text-blue-700 font-medium">100标准</button>
+            <button type="button" data-speed="120" class="quick-speed-btn flex-1 py-1 text-xs rounded border border-slate-200 hover:bg-slate-100 text-slate-600">120中快</button>
+            <button type="button" data-speed="140" class="quick-speed-btn flex-1 py-1 text-xs rounded border border-slate-200 hover:bg-slate-100 text-slate-600">140高阶</button>
+            <button type="button" data-speed="160" class="quick-speed-btn flex-1 py-1 text-xs rounded border border-slate-200 hover:bg-slate-100 text-slate-600">160极限</button>
+          </div>
+        </div>
+
+        <!-- Speed Mode Toggle: Constant vs Variable -->
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700">播报模式选择</span>
+            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+              <button id="btnSpeedConst" type="button" class="px-2.5 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm transition">匀速播报</button>
+              <button id="btnSpeedVar" type="button" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">随机变速</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 bg-slate-50 p-3 rounded-lg border border-slate-200/80">
+            <div class="flex items-center justify-between">
+              <label for="varLevelSlider" class="text-xs font-semibold text-slate-700">变速档位调节 (0–10 档)</label>
+              <span id="varLevelBadge" class="text-xs font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">0档 · 全篇匀速</span>
+            </div>
+            <input id="varLevelSlider" type="range" min="0" max="10" step="1" value="0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>0档(匀速)</span>
+              <span>3档(30%句变速)</span>
+              <span>6档(60%句变速)</span>
+              <span>10档(全句随机变速)</span>
+            </div>
+
+            <div class="mt-2 pt-2 border-t border-slate-200/70 grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <label for="varMinSpeedInput" class="text-slate-500 block mb-1">变速语速下限 (字/分)</label>
+                <input id="varMinSpeedInput" type="number" min="20" max="260" step="1" value="40" class="w-full px-2 py-1 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="varMaxSpeedInput" class="text-slate-500 block mb-1">变速语速上限 (字/分)</label>
+                <input id="varMaxSpeedInput" type="number" min="30" max="300" step="1" value="150" class="w-full px-2 py-1 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <div class="mt-2 pt-2 border-t border-slate-200/70 grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span class="text-slate-500 block">当前生效波动区间</span>
+                <strong id="statSpeedRange" class="text-slate-800">100 ~ 100</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block">变速句占比 / 实际均速</span>
+                <strong id="statVarClauseRatio" class="text-indigo-700">0% (0/0句) · 均速 100.0</strong>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-slate-500">整句随机变速</span>
+              <button id="btnReshuffleSpeeds" type="button" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span>重新随机分配</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pre-Exam Submission Check Time Setting -->
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+          <label for="examCheckTimeSelect" class="text-xs font-semibold text-slate-700">考场提交前检查修改时间：</label>
+          <select id="examCheckTimeSelect" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 focus:border-blue-600 focus:outline-none">
+            <option value="30">30 秒</option>
+            <option value="60">1 分钟 (60秒)</option>
+            <option value="120" selected>2 分钟 (120秒·默认)</option>
+            <option value="180">3 分钟 (180秒)</option>
+            <option value="300">5 分钟 (300秒)</option>
+            <option value="0">0 秒 (播完直接交卷)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Card 3: Voice Synthesis (Clean 1 Male + 1 Female, Default Male Yunyang) & Custom Audio Import -->
+      <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2 h-4 rounded-sm bg-emerald-600 inline-block"></span>
+            播报音色
+          </h2>
+          <button id="btnTestVoice" type="button" class="text-xs px-2.5 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-medium transition">
+            试听音色
+          </button>
+        </div>
+
+        <!-- Male (Default Active) / Female Quick Toggle -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnVoiceMale" type="button" class="py-2 px-3 rounded-lg border-2 border-blue-600 bg-blue-50/70 text-blue-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <span>👨 沉稳播音男声</span>
+            <span class="text-[10px] font-normal px-1.5 py-0.2 bg-blue-100 rounded">通用男声 / Yunyang</span>
+          </button>
+          <button id="btnVoiceFemale" type="button" class="py-2 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <span>👩 生动拟人女声</span>
+            <span class="text-[10px] font-normal px-1.5 py-0.2 bg-slate-100 rounded">通用女声 / Xiaoxiao</span>
+          </button>
+        </div>
+
+        <div>
+          <label for="voiceSelect" class="text-xs text-slate-500 block mb-1">当前音色：</label>
+          <select id="voiceSelect" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-600 focus:outline-none">
+            <option value="male" selected>👨 沉稳播音男声（Edge默认微软云阳 Yunyang / 通用沉稳男声）</option>
+            <option value="female">👩 生动拟人女声（Edge默认微软晓晓 Xiaoxiao / 通用自然女声）</option>
+          </select>
+          <p class="mt-1.5 text-[11px] text-blue-700 bg-blue-50/80 border border-blue-200/80 rounded-md px-2.5 py-1.5 font-medium">
+            💡 推荐使用微软浏览器（Microsoft Edge）：打开默认启用微软云阳（男声）/ 晓晓（女声）真人语音；谷歌 Chrome 等其他浏览器亦可正常通用。
+          </p>
+        </div>
+
+        <!-- Custom Audio File Import Box -->
+        <div class="bg-slate-50 rounded-lg p-3 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+              <span>自己导入外部录音文件 (.mp3/.wav/.m4a)</span>
+            </span>
+            <button id="btnClearCustomAudio" type="button" class="hidden text-[11px] text-rose-600 hover:underline font-medium">移除录音</button>
+          </div>
+
+          <input id="customAudioInput" type="file" accept="audio/*" class="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer" />
+
+          <div id="customAudioStatusBox" class="hidden text-xs bg-blue-50/80 border border-blue-200 rounded p-2 text-blue-900 space-y-1">
+            <div class="flex items-center justify-between">
+              <span id="customAudioName" class="font-semibold truncate max-w-[180px]">recording.mp3</span>
+              <span id="customAudioDuration" class="font-mono text-[11px] bg-blue-100 px-1.5 py-0.5 rounded">00:00</span>
+            </div>
+            <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-blue-800">
+              <input id="chkUseUploadedAudio" type="checkbox" checked class="rounded border-blue-300 text-blue-600" />
+              <span>播报时使用该导入录音（播完自动语音提示“录音结束”）</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-slate-600 pt-1">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="chkKeyClickSound" type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span>开启句间轻柔气口提示音（默认开启）</span>
+          </label>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- Right Main Area -->
+    <section id="rightMainSection" class="lg:col-span-8 space-y-5 flex flex-col">
+
+      <!-- Top Control Bar & Speedometer Dashboard (Visible in Practice Mode) -->
+      <div id="topDashboardCard" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+
+          <!-- Speedometer Gauge (5 cols) -->
+          <div class="md:col-span-5 flex items-center gap-4 bg-slate-900 text-white rounded-xl p-3.5 relative overflow-hidden">
+            <div class="w-28 h-20 flex-shrink-0 relative flex flex-col items-center justify-end">
+              <svg viewBox="0 0 120 70" class="w-full h-full overflow-visible">
+                <path d="M 12 60 A 48 48 0 0 1 108 60" fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+                <path id="gaugeRangeArc" d="M 12 60 A 48 48 0 0 1 108 60" fill="none" stroke="#3b82f6" stroke-width="10" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="75"/>
+                <g id="gaugeNeedle" transform="rotate(0, 60, 60)" class="transition-transform duration-300 ease-out">
+                  <line x1="60" y1="60" x2="60" y2="18" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="60" cy="60" r="5" fill="#f59e0b"/>
+                </g>
+                <text x="8" y="69" fill="#94a3b8" font-size="8">40</text>
+                <text x="53" y="10" fill="#94a3b8" font-size="8">120</text>
+                <text x="100" y="69" fill="#94a3b8" font-size="8">200</text>
+              </svg>
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] text-slate-400">当前瞬时语速</span>
+                <span id="liveClauseTypeTag" class="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30">待命</span>
+              </div>
+              <div class="flex items-baseline gap-1 mt-0.5">
+                <span id="liveInstantSpeed" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-amber-400">100</span>
+                <span class="text-xs text-slate-300">字/分</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between">
+                <span>预设均速: <strong id="livePresetSpeed" class="text-white">100</strong></span>
+                <span>第 <strong id="liveClauseIndex" class="text-emerald-400">0/0</strong> 句</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Playback Controls & Practice Progress Bar (7 cols) -->
+          <div class="md:col-span-7 flex flex-col justify-between space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center flex-wrap gap-2">
+                <button id="btnStartStop" type="button" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-sm transition flex items-center gap-1.5">
+                  <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                  <span id="btnStartStopText">开始听打播报</span>
+                </button>
+
+                <button id="btnPauseResume" type="button" disabled class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-medium text-sm transition flex items-center gap-1">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span id="btnPauseResumeText">暂停</span>
+                </button>
+
+                <div id="practiceNavControls" class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                  <button id="btnPrevClause" type="button" title="上一句" class="px-2 py-1.5 text-xs text-slate-600 hover:text-slate-900 hover:bg-white rounded transition">上一句</button>
+                  <button id="btnReplayClause" type="button" title="重读本句" class="px-2 py-1.5 text-xs text-slate-600 hover:text-slate-900 hover:bg-white rounded transition border-x border-slate-200">重读本句</button>
+                  <button id="btnNextClause" type="button" title="下一句" class="px-2 py-1.5 text-xs text-slate-600 hover:text-slate-900 hover:bg-white rounded transition">下一句</button>
+                </div>
+              </div>
+
+              <button id="btnSubmitGrade" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-sm transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                <span>交卷判分</span>
+              </button>
+            </div>
+
+            <!-- Overall Progress & Time Bar (ONLY visible in Daily Practice Mode) -->
+            <div id="overallProgressBarContainer" class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span id="statusBannerText" class="font-medium text-slate-600">就绪：点击「开始听打播报」启动语音或播放导入录音</span>
+                <span class="font-mono font-bold text-slate-800">
+                  <span id="timerElapsed">00:00</span> / <span id="timerTotal">00:00</span>
+                </span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+                <div id="overallProgressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Auto-Grading & Single-Page Interlinear Two-Row Comparison Report -->
+      <section id="gradingReportSection" class="hidden bg-white rounded-xl border-2 border-emerald-500/80 shadow-md p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-base">
+              判
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">判卷成绩与对照复盘</h3>
+              <p id="gradingSubTitle" class="hidden"></p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnRestorePractice" type="button" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition">
+              日常练习
+            </button>
+            <button id="btnRestoreExam" type="button" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow-sm transition">
+              开始模拟考试
+            </button>
+            <label class="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer ml-1">
+              <input id="chkShowPunctInDiff" type="checkbox" checked class="rounded border-slate-300 text-blue-600" />
+              <span>保留原文标点</span>
+            </label>
+            <button id="btnExportReport" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
+              复制成绩单
+            </button>
+          </div>
+        </div>
+
+        <!-- Score Summary KPI Cards (Pure metrics + Commit Count + Backspace Count) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center flex flex-col justify-center">
+            <div class="text-xs text-emerald-700 font-medium">准确率</div>
+            <div id="scoreAccuracy" class="text-2xl font-extrabold text-emerald-700 mt-1">0.00%</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center flex flex-col justify-center">
+            <div class="text-xs text-slate-500">原文有效字数</div>
+            <div id="scoreTargetTotal" class="text-xl font-bold text-slate-900 mt-1">0</div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-center flex flex-col justify-center">
+            <div class="text-xs text-blue-700 font-medium">正确字数</div>
+            <div id="scoreMatchedCount" class="text-xl font-bold text-blue-700 mt-1">0</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-center flex flex-col justify-center">
+            <div class="text-xs text-rose-700 font-medium">漏打字数</div>
+            <div id="scoreMissedCount" class="text-xl font-bold text-rose-600 mt-1">0</div>
+          </div>
+          <div class="bg-slate-100 border border-slate-200 rounded-xl p-3 text-center flex flex-col justify-center">
+            <div class="text-xs text-slate-600 font-medium">多打字数</div>
+            <div id="scoreExtraCount" class="text-xl font-bold text-slate-700 mt-1">0</div>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-center flex flex-col justify-center">
+            <div class="text-xs text-indigo-700 font-medium">上屏次数</div>
+            <div id="scoreCommitCount" class="text-xl font-bold text-indigo-700 mt-1">0</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center flex flex-col justify-center col-span-2 sm:col-span-1">
+            <div class="text-xs text-amber-700 font-medium">回退次数</div>
+            <div id="scoreBackspaceCount" class="text-xl font-bold text-amber-700 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Comprehensive Multi-Factor Diagnostic Summary Section (10 Scenarios) -->
+        <div id="comprehensiveEvalBox" class="rounded-xl border border-blue-200 bg-blue-50/70 p-4 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="evalLevelTag" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-600 text-white">综合水平诊断</span>
+              <h4 id="evalHeadline" class="text-sm sm:text-base font-bold text-slate-900">等待交卷后生成综合水平评估</h4>
+            </div>
+            <span id="evalParamsMeta" class="text-xs text-slate-500 font-mono"></span>
+          </div>
+          <p id="evalDetailText" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Legend Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100/80 px-3.5 py-2 rounded-lg text-xs text-slate-600">
+          <div class="font-medium text-slate-700">
+            对照说明：<strong>第一行</strong>为正确原文，<strong>第二行</strong>为您打出的内容。
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 inline-block"></span> 匹配正确</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-400 inline-block"></span> 原文漏打</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 border border-slate-400 inline-block"></span> 多打冗余(不扣分)</span>
+          </div>
+        </div>
+
+        <div id="reviewTabTyped" class="hidden"></div>
+        <div id="reviewTabClauses" class="hidden"><table><tbody id="reviewClausesTableBody"></tbody></table></div>
+
+        <!-- Single-Page Unified Interlinear Two-Row Comparison Container -->
+        <div id="reviewTabTarget" class="p-5 rounded-xl bg-slate-50 border border-slate-200 max-h-[68vh] overflow-y-auto">
+        </div>
+      </section>
+
+      <!-- Panel A: Practice Mode - Full Source Text & Clause Speed Visualizer -->
+      <div id="practiceSourcePanel" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div class="flex items-center gap-2">
+            <h3 id="currentMaterialTitle" class="text-sm font-bold text-slate-800">加载中...</h3>
+            <span class="text-xs px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">日常练习 · 全文可视</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-600">
+              <input id="chkShowSpeedTags" type="checkbox" checked class="rounded border-slate-300 text-blue-600" />
+              <span>显示每句瞬时语速标签</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-200/70">
+          <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
+            <span>自然句逗语速分布图（连续极速句 ≤ 5段，点击任意柱条可定位朗读）</span>
+            <span id="chartLegendText">蓝色=匀速句 · 橙色=加速句 · 青色=减速句</span>
+          </div>
+          <div id="clauseSpeedBars" class="h-12 flex items-end gap-1 overflow-x-auto pb-1">
+          </div>
+        </div>
+
+        <div id="clausesContainer" class="max-h-56 overflow-y-auto pr-1 space-y-1.5 text-sm leading-relaxed">
+        </div>
+      </div>
+
+      <!-- Panel B: Full-Screen Exam Blind Header Bar -->
+      <div id="examBlindPanel" class="hidden bg-slate-900 text-white rounded-xl border border-slate-800 shadow-md p-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div id="examAudioWaves" class="h-8 flex items-end justify-center gap-1 px-2">
+              <span class="w-1.5 h-3 bg-blue-400 rounded-full"></span>
+              <span class="w-1.5 h-6 bg-blue-500 rounded-full"></span>
+              <span class="w-1.5 h-7 bg-indigo-400 rounded-full"></span>
+              <span class="w-1.5 h-4 bg-emerald-400 rounded-full"></span>
+              <span class="w-1.5 h-6 bg-blue-400 rounded-full"></span>
+            </div>
+            <div>
+              <div class="flex items-center flex-wrap gap-2">
+                <span class="text-sm font-bold text-white">考场全屏盲打模式</span>
+                <span id="examStageBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 font-semibold">
+                  待命：请点击右侧「开始考试」启动
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1 flex flex-wrap items-center gap-y-1">
+                <span id="examStage1Card">本篇播报剩余：<strong id="examListenCountdown" class="font-mono text-white text-sm">00:00</strong></span>
+                <span class="mx-2 text-slate-600">|</span>
+                <span>已播报：<strong id="examSpokenCharsCount" class="text-blue-300">0</strong> 字</span>
+                <span class="mx-2 text-slate-600">|</span>
+                <span id="examStage2Card">提交前检查倒计时：<strong id="examReviewCountdown" class="font-mono text-amber-400 text-sm">02:00</strong></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center flex-wrap gap-2">
+            <div class="flex items-center gap-1 bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700 text-xs">
+              <span class="text-slate-400">检查时间:</span>
+              <select id="examTopCheckTimeSelect" class="bg-transparent text-amber-300 font-semibold focus:outline-none cursor-pointer">
+                <option value="30" class="bg-slate-900">30秒</option>
+                <option value="60" class="bg-slate-900">1分钟</option>
+                <option value="120" selected class="bg-slate-900">2分钟</option>
+                <option value="180" class="bg-slate-900">3分钟</option>
+                <option value="300" class="bg-slate-900">5分钟</option>
+                <option value="0" class="bg-slate-900">0秒直交</option>
+              </select>
+            </div>
+
+            <button id="btnExamStartStop" type="button" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold transition shadow-md">
+              开始考试
+            </button>
+            <button id="btnSkipExamReviewSubmit" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition shadow">
+              交卷
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typing Input Area -->
+      <div id="typingAreaCard" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3 flex-1 flex flex-col relative">
+        <!-- 5-Second Pre-Broadcast Countdown Overlay Banner -->
+        <div id="exam5sCountdownOverlay" class="hidden absolute inset-0 z-20 bg-slate-900/80 backdrop-blur-sm rounded-xl flex flex-col items-center justify-center text-white space-y-3">
+          <div class="text-sm font-medium text-blue-300 tracking-widest uppercase">请将双手放在键盘上准备听打</div>
+          <div id="exam5sCountdownNumber" class="text-7xl font-extrabold font-mono text-amber-400 animate-bounce">5</div>
+          <div class="text-xs text-slate-300">倒计时结束后立即开始播报本篇材料</div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <label for="typingTextarea" class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="w-2 h-4 rounded-sm bg-amber-500 inline-block"></span>
+              考生听打录入区
+            </label>
+            
+          </div>
+
+          <div class="flex items-center flex-wrap gap-3 text-xs">
+            <span class="text-slate-600">已录入字数: <strong id="typedTotalCount" class="text-slate-900">0</strong></span>
+            <span class="text-slate-600">有效字符: <strong id="typedValidCount" class="text-blue-600">0</strong></span>
+            <span class="text-slate-600">上屏次数: <strong id="liveCommitCount" class="text-indigo-600">0</strong></span>
+            <span class="text-slate-600">回退次数: <strong id="liveBackspaceCount" class="text-amber-600">0</strong></span>
+            <span class="text-slate-600">速度: <strong id="typedSpeedWpm" class="text-emerald-600">0</strong> 字/分</span>
+            <button id="btnClearTyped" type="button" class="text-rose-600 hover:text-rose-700 font-medium ml-1">清空重打</button>
+          </div>
+        </div>
+
+        <textarea id="typingTextarea" rows="8" placeholder="" class="w-full flex-1 min-h-[200px] rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white p-4 text-base leading-relaxed text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-y"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500">
+          <div class="flex items-center gap-3">
+            <span>交卷对比范围：</span>
+            <label class="inline-flex items-center gap-1 cursor-pointer text-slate-700">
+              <input type="radio" name="gradeScope" value="full" checked class="text-blue-600 focus:ring-blue-500" />
+              <span>与本篇全文对比判卷</span>
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer text-slate-700">
+              <input type="radio" name="gradeScope" value="spoken" class="text-blue-600 focus:ring-blue-500" />
+              <span>仅与已播报段落对比</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-slate-400 hidden sm:inline">快捷键：<kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[11px] text-slate-600">Ctrl + Enter</kbd></span>
+            <button id="btnBottomSubmitGrade" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+              点击交卷
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+  <footer class="max-w-7xl w-full mx-auto px-4 py-4 text-xs text-slate-500 text-center leading-relaxed">
+    小白百宝箱 · 免费学习工具 · 非法院或考试机构官方平台。内置文书为练习用文本，来源及案情未经逐项核验，不作为真实案件或正式考试资料。自定义材料保存在当前浏览器，请勿导入涉密或敏感个人信息。
+  </footer>
+
+  <!-- Modal 1: Custom Material Input Modal -->
+  <div id="customMaterialModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">导入自定义练习材料</h3>
+        <button id="btnCloseCustomModal" type="button" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="customTitleInput" class="block text-xs font-medium text-slate-700 mb-1">材料标题</label>
+            <input id="customTitleInput" type="text" placeholder="例如：2026年某基层法院庭审笔录练习" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="customCatInput" class="block text-xs font-medium text-slate-700 mb-1">材料分类</label>
+            <select id="customCatInput" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none">
+              <option value="法院文书">法院文书</option>
+              <option value="政治理论">政治理论</option>
+              <option value="时事政治">时事政治</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="customContentInput" class="block text-xs font-medium text-slate-700 mb-1">材料正文</label>
+          <textarea id="customContentInput" rows="7" placeholder="在此粘贴判决书、庭审笔录或时政文章正文……" class="w-full rounded-lg border border-slate-300 p-3 text-sm leading-relaxed focus:border-blue-600 focus:outline-none"></textarea>
+        </div>
+        <div class="text-xs text-slate-500 flex items-center justify-between">
+          <span>清洗后含标点字数预览: <strong id="customPreviewTotal">0</strong> 字 · 有效计分字符: <strong id="customPreviewValid">0</strong> 字</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="btnCancelCustom" type="button" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm hover:bg-slate-50">取消</button>
+        <button id="btnSaveCustom" type="button" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm">保存并立即载入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Confirm Early Submit Modal -->
+  <div id="confirmSubmitModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-xl font-bold">!</div>
+      <div class="space-y-1">
+        <h3 class="text-base font-bold text-slate-900">确认提前交卷？</h3>
+        <p class="text-xs text-slate-500">交卷后将立即结束当前听打并生成成绩与对照复盘。</p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button id="btnCancelEarlySubmit" type="button" class="flex-1 px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">继续答题</button>
+        <button id="btnConfirmEarlySubmit" type="button" class="flex-1 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">确认交卷</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Confirm Delete Material Modal -->
+  <div id="confirmDeleteMaterialModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl font-bold">!</div>
+      <div class="space-y-1">
+        <h3 class="text-base font-bold text-slate-900">确认删除该材料？</h3>
+        <p id="deleteMaterialTargetTitle" class="text-xs text-slate-500 line-clamp-2"></p>
+      </div>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button id="btnCancelDeleteMaterial" type="button" class="flex-1 px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">取消</button>
+        <button id="btnConfirmDeleteMaterial" type="button" class="flex-1 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotice" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 text-xs font-medium flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastNoticeText">操作成功</span>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
